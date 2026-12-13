@@ -22,14 +22,15 @@ class DemoTest(TestCase):
     def setUp(self):
         self.client.force_login(self.corredor)
 
-    def test_login_lleva_a_cada_perfil_a_su_vista(self):
+    def test_solo_el_corredor_puede_ingresar(self):
         self.client.logout()
-        for usuario, destino in [("corredor", "panel"), ("propietario", "portal_propietario"),
-                                 ("arrendatario", "portal_arrendatario")]:
-            r = self.client.post(reverse("login"), {"username": usuario, "password": "demo1234"}, follow=True)
-            self.assertEqual(r.redirect_chain[-1][0], reverse(destino))
-            self.assertEqual(r.status_code, 200)
-            self.client.post(reverse("logout"))
+        camila = Usuario.objects.get(username="camila")
+        camila.set_password("demo1234")
+        camila.save()
+        r = self.client.post(reverse("login"), {"username": "camila", "password": "demo1234"})
+        self.assertContains(r, "no coinciden")
+        r = self.client.post(reverse("login"), {"username": "corredor", "password": "demo1234"}, follow=True)
+        self.assertEqual(r.redirect_chain[-1][0], reverse("panel"))
 
     def test_paginas_cargan(self):
         p = Propiedad.objects.first()
@@ -43,8 +44,8 @@ class DemoTest(TestCase):
         self.assertEqual(self.client.get(reverse("cobros") + "?mes=xx").status_code, 200)
 
     def test_otro_perfil_no_entra_al_panel(self):
-        self.client.force_login(Usuario.objects.get(username="arrendatario"))
-        self.assertRedirects(self.client.get(reverse("panel")), reverse("inicio"), fetch_redirect_response=False)
+        self.client.force_login(Usuario.objects.get(username="camila"))
+        self.assertEqual(self.client.get(reverse("panel")).status_code, 403)
 
     def test_un_corredor_no_ve_la_cartera_de_otro(self):
         p, cobro = Propiedad.objects.first(), Cobro.objects.first()

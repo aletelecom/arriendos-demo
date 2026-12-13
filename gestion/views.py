@@ -5,6 +5,7 @@ from smtplib import SMTPException
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -18,29 +19,19 @@ from .models import Cobro, CorreoEnviado, PlantillaCorreo, Propiedad, Usuario
 from .planes import PLANES
 
 Rol = Usuario.Rol
-INICIO_POR_ROL = {
-    Rol.CORREDOR: "panel",
-    Rol.PROPIETARIO: "portal_propietario",
-    Rol.ARRENDATARIO: "portal_arrendatario",
-}
 
 
 # --- Utilidades --------------------------------------------------------------
 
-def solo_rol(rol):
-    """Exige sesión iniciada y el perfil indicado; si no, lleva al inicio que corresponde."""
-    def decorador(vista):
-        @wraps(vista)
-        @login_required
-        def envoltura(request, *args, **kwargs):
-            if request.user.rol != rol:
-                return redirect("inicio")
-            return vista(request, *args, **kwargs)
-        return envoltura
-    return decorador
-
-
-solo_corredor = solo_rol(Rol.CORREDOR)
+def solo_corredor(vista):
+    """Exige sesión iniciada como corredor; los demás roles son solo contactos de su cartera."""
+    @wraps(vista)
+    @login_required
+    def envoltura(request, *args, **kwargs):
+        if request.user.rol != Rol.CORREDOR:
+            raise PermissionDenied
+        return vista(request, *args, **kwargs)
+    return envoltura
 
 
 def sumar_meses(periodo, n):
@@ -122,7 +113,7 @@ class Ingresar(LoginView):
 
 @login_required
 def inicio(request):
-    return redirect(INICIO_POR_ROL[request.user.rol])
+    return redirect("panel")
 
 
 # --- Corredor ----------------------------------------------------------------
@@ -395,30 +386,3 @@ def plantilla_eliminar(request, pk):
     get_object_or_404(PlantillaCorreo, pk=pk, corredor=request.user).delete()
     messages.success(request, "Plantilla eliminada.")
     return redirect("correos")
-
-
-# --- Portales de consulta ----------------------------------------------------
-
-@solo_rol(Rol.PROPIETARIO)
-def portal_propietario(request):
-    periodo = mes_actual()
-    lista = list(request.user.propiedades.select_related("arrendatario", "corredor"))
-    del_mes = {c.propiedad_id: c for c in Cobro.objects.filter(propiedad__in=lista, periodo=periodo)}
-    for p in lista:
-        p.cobro_mes = del_mes.get(p.pk)
-    historial = Cobro.objects.filter(propiedad__in=lista).pagados().select_related("propiedad")
-    return render(request, "portal/propietario.html", {
-        "lista": lista, "periodo": periodo, "historial": historial[:8],
-        "recibido": sum(c.liquidacion for c in del_mes.values() if c.fecha_pago),
-        "por_recibir": sum(c.liquidacion for c in del_mes.values() if not c.fecha_pago),
-    })
-
-
-@solo_rol(Rol.ARRENDATARIO)
-def portal_arrendatario(request):
-    mis_cobros = request.user.cobros.select_related("propiedad__corredor")
-    return render(request, "portal/arrendatario.html", {
-        "arriendos": request.user.arriendos.select_related("corredor"),
-        "proximo": mis_cobros.impagos().order_by("vencimiento").first(),
-        "historial": mis_cobros.pagados()[:8],
-    })

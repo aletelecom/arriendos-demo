@@ -27,7 +27,4 @@ urlpatterns = [
     path("correos/nueva/", views.plantilla_form, name="plantilla_nueva"),
     path("correos/<int:pk>/", views.plantilla_form, name="plantilla_editar"),
     path("correos/<int:pk>/eliminar/", views.plantilla_eliminar, name="plantilla_eliminar"),
-    # Portales de consulta
-    path("propietario/", views.portal_propietario, name="portal_propietario"),
-    path("arrendatario/", views.portal_arrendatario, name="portal_arrendatario"),
 ]

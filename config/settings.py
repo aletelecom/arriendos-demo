@@ -25,7 +25,7 @@ CSRF_TRUSTED_ORIGINS = env_lista("CSRF_TRUSTED_ORIGINS")
 
 # --- Marca y demo ----------------------------------------------------------
 MARCA = os.environ.get("MARCA", "Llavero")
-# Muestra los accesos rápidos en el login. Apágalo si algún día hay datos reales.
+# Muestra el acceso rápido en el login. Apágalo si algún día hay datos reales.
 MODO_DEMO = env_bool("MODO_DEMO", True)
 # Opcionales: si se definen, aparecen como contacto en la página de inicio.
 CONTACTO_EMAIL = os.environ.get("CONTACTO_EMAIL", "")

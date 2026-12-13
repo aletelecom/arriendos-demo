@@ -13,6 +13,12 @@ class LoginForm(AuthenticationForm):
         "inactive": "Esta cuenta está desactivada.",
     }
 
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        # Propietarios y arrendatarios son contactos de la cartera, no usuarios del sistema.
+        if user.rol != Usuario.Rol.CORREDOR:
+            raise self.get_invalid_login_error()
+
 
 class PropiedadForm(forms.ModelForm):
     class Meta:
@@ -44,7 +50,7 @@ class PropiedadForm(forms.ModelForm):
 
 class PersonaForm(forms.ModelForm):
     rol = forms.ChoiceField(
-        label="Perfil", choices=[c for c in Usuario.Rol.choices if c[0] != "CORREDOR"]
+        label="Tipo de persona", choices=[c for c in Usuario.Rol.choices if c[0] != "CORREDOR"]
     )
 
     class Meta:

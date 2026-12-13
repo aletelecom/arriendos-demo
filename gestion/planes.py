@@ -21,9 +21,9 @@ PLANES = [
     },
     {
         "nombre": "Pro", "tope": 100, "mensual": "3", "anual": "2,5", "total_anual": "30", "destacado": True,
-        "resumen": "Para corredoras que crecen y quieren sumar portales.",
+        "resumen": "Para corredoras que crecen y necesitan más apoyo.",
         "incluye": [
-            "Todo lo del plan Estándar", "Portal para propietarios", "Saldos pendientes por propietario",
+            "Todo lo del plan Estándar", "Saldos pendientes por propietario",
             "Etiquetas ilimitadas", "Atención prioritaria", "Asistencia de implementación por 3 meses",
         ],
     },
@@ -31,7 +31,7 @@ PLANES = [
         "nombre": "A medida", "tope": 200, "mensual": "4", "anual": "3,5", "total_anual": "42",
         "resumen": "Para operar con tu propia marca de punta a punta.",
         "incluye": [
-            "Todo lo del plan Pro", "Ingreso de usuarios desde tu sitio web",
+            "Todo lo del plan Pro", "Comunicaciones con tu logo y tus colores",
             "Pasarela de pagos personalizada", "Ejecutivo asignado",
             "Asistencia continua en la operación", "Carga inicial de hasta 200 propiedades",
         ],

@@ -13,11 +13,11 @@ CLAVE = "demo1234"
 
 # Correos en example.com: dominio reservado, nunca llegan a una persona real.
 PROPIETARIOS = [
-    ("propietario", "Rodrigo", "Valenzuela"), ("patricia", "Patricia", "Morales"),
+    ("rodrigo", "Rodrigo", "Valenzuela"), ("patricia", "Patricia", "Morales"),
     ("hernan", "Hernán", "Castillo"), ("isabel", "Isabel", "Contreras"), ("marcelo", "Marcelo", "Araya"),
 ]
 ARRENDATARIOS = [
-    ("arrendatario", "Camila", "Rojas"), ("diego", "Diego", "Sepúlveda"), ("valentina", "Valentina", "Muñoz"),
+    ("camila", "Camila", "Rojas"), ("diego", "Diego", "Sepúlveda"), ("valentina", "Valentina", "Muñoz"),
     ("matias", "Matías", "Herrera"), ("javiera", "Javiera", "Pizarro"), ("felipe", "Felipe", "Navarrete"),
     ("antonia", "Antonia", "Guzmán"), ("sebastian", "Sebastián", "Lagos"), ("catalina", "Catalina", "Vera"),
     ("tomas", "Tomás", "Espinoza"), ("fernanda", "Fernanda", "Olivares"),
@@ -48,7 +48,7 @@ PLANTILLAS = [
     ("Aviso de atraso", "ATRASO", "Tu arriendo de {{periodo}} tiene {{dias_atraso}} días de atraso",
      "Hola, {{arrendatario}}:\n\nEl arriendo de {{propiedad}} de {{periodo}} venció el {{vencimiento}} y todavía "
      "no registramos tu pago. A la fecha lleva {{dias_atraso}} días de atraso.\n\nTotal pendiente: {{monto_total}}\n\n"
-     "Si tuviste algún inconveniente, escríbeme o llámame al {{telefono_corredor}} y buscamos una solución.\n\nSaludos,\n{{corredor}}"),
+     "Si tuviste algún inconveniente, escríbeme al {{telefono_corredor}} y buscamos una solución.\n\nSaludos,\n{{corredor}}"),
     ("Pago recibido", "CONFIRMACION", "Recibimos tu pago de {{periodo}}",
      "Hola, {{arrendatario}}:\n\nConfirmamos la recepción de {{monto_total}} por el arriendo de {{propiedad}}, "
      "correspondiente a {{periodo}}.\n\n¡Gracias por pagar!\n\nSaludos,\n{{corredor}}"),
@@ -99,7 +99,7 @@ class Command(BaseCommand):
                     self.historial(cobro, hoy)
 
         self.stdout.write(self.style.SUCCESS(
-            f"Demo lista. Usuarios: corredor, propietario, arrendatario (clave: {CLAVE})"
+            f"Demo lista. Usuario: corredor (clave: {CLAVE})"
         ))
 
     def persona(self, corredor, rol, i, usuario, nombre, apellido):
@@ -108,11 +108,7 @@ class Command(BaseCommand):
             username=usuario, first_name=nombre, last_name=apellido, rol=rol, corredor=corredor,
             email=f"{usuario}@example.com", telefono=f"+56 9 5555 {1000 + i * 37}", rut=f"99.{100 + i}.{200 + i * 13}-K",
         )
-        # Solo las cuentas que se muestran en el login tienen acceso.
-        if usuario in ("propietario", "arrendatario"):
-            persona.set_password(CLAVE)
-        else:
-            persona.set_unusable_password()
+        persona.set_unusable_password()
         persona.save()
         return persona
 

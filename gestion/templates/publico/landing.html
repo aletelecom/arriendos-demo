@@ -6,13 +6,13 @@
   <div class="ancho">
     <nav class="barra" aria-label="Principal">
       <a class="marca" href="{% url 'landing' %}" style="--fondo-marca:#0a3640">{% include "parciales/marca.html" %}</a>
-      <div class="barra-enlaces"><a href="#plataforma">Plataforma</a><a href="#perfiles">Perfiles</a><a href="#planes">Planes</a></div>
+      <div class="barra-enlaces"><a href="#plataforma">Plataforma</a><a href="#planes">Planes</a></div>
       <a class="btn btn-claro" href="{% url 'login' %}">Iniciar sesión</a>
     </nav>
     <div class="portada-grilla">
       <div>
         <h1>Todas las llaves de tu cartera, en orden</h1>
-        <p class="bajada">Cobra los arriendos, avisa a los que faltan y ten a mano cada propiedad con su dueño y su arrendatario. Sin planillas.</p>
+        <p class="bajada">Los cobros y los avisos de toda tu cartera en un solo panel. Lo miras, sabes cómo va el mes y sigues con lo tuyo.</p>
         <div class="acciones">
           <a class="btn btn-acento" href="{% url 'login' %}">Probar la demo</a>
           <a class="btn btn-borde" href="#planes">Ver planes</a>
@@ -27,8 +27,8 @@
 </header>
 <main>
   <section class="ancho muestra" id="plataforma">
-    <h2>Abres el panel y sabes a quién llamar</h2>
-    <p class="bajada">Cuánto entró este mes, quién está atrasado y qué contratos están por terminar.</p>
+    <h2>Una mirada al panel y listo</h2>
+    <p class="bajada">Los arriendos pagados, los que están por vencer y los contratos por terminar, siempre a la vista. Solo intervienes en los casos excepcionales, cuando alguien no paga.</p>
     <img src="{% static 'img/panel.png' %}" width="1280" height="860" alt="Panel del corredor con la recaudación del mes, los pagos atrasados y el historial de seis meses" loading="lazy">
   </section>
   <section class="ancho detalle">
@@ -45,14 +45,6 @@
       <p>Saludos,<br>Andrea Fuentes</p>
     </div>
   </section>
-  <section class="perfiles" id="perfiles"><div class="ancho">
-    <h2>Cada uno ve lo que le corresponde</h2>
-    <div class="perfiles-grilla">
-      <article><h3>Corredor</h3><p>Administra la cartera completa: propiedades, personas, cobros y correos.</p></article>
-      <article><h3>Propietario</h3><p>Revisa el estado de sus propiedades y cuánto recibe, con la comisión ya descontada.</p></article>
-      <article><h3>Arrendatario</h3><p>Consulta cuánto debe pagar, cuándo vence y sus pagos anteriores.</p></article>
-    </div>
-  </div></section>
   <section class="ancho planes" id="planes">
     <div class="planes-cabeza">
       <div><h2>Planes según el tamaño de tu cartera</h2><p class="bajada">Tus primeras 3 propiedades son gratis durante el primer mes.</p></div>
@@ -74,7 +66,7 @@
       </article>
       {% endfor %}
     </div>
-    <p class="planes-extra"><b>Pago en línea con depósito al propietario:</b> 0,04 UF + IVA por transacción, en cualquier plan.</p>
+    <p class="planes-extra"><b>Próximamente, botón de pago:</b> tus arrendatarios pagan en línea y el depósito llega al propietario, por 0,04 UF + IVA por transacción.</p>
   </section>
   <section class="cierre"><div class="ancho">
     <h2>Recorre una cartera de ejemplo</h2>
