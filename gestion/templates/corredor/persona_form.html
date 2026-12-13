@@ -1,0 +1,13 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}{% if pk %}Editar persona{% else %}Agregar persona{% endif %} · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{% url 'personas' %}">{% icono "izq" %}Personas</a>
+<div class="cabecera"><h1>{% if pk %}Editar persona{% else %}Agregar persona{% endif %}</h1></div>
+<form method="post" class="tarjeta formulario">{% csrf_token %}<div class="campos">
+  {% if form.rol %}{% include "parciales/campo.html" with campo=form.rol clase="completo" %}{% endif %}
+  {% include "parciales/campo.html" with campo=form.first_name %}{% include "parciales/campo.html" with campo=form.last_name %}
+  {% include "parciales/campo.html" with campo=form.email %}{% include "parciales/campo.html" with campo=form.telefono %}
+  {% include "parciales/campo.html" with campo=form.rut %}</div>
+  <div class="pie-form"><button class="btn btn-primario">{% if pk %}Guardar cambios{% else %}Agregar persona{% endif %}</button></div>
+</form>
+{% endblock %}

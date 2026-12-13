@@ -1,0 +1,20 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}Cobros · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><div><h1>Cobros</h1>
+  <div class="mes"><a class="btn-icono" href="?mes={{ anterior|date:'Y-m' }}" aria-label="Mes anterior">{% icono "izq" %}</a><b>{{ periodo|date:"F Y"|capfirst }}</b><a class="btn-icono" href="?mes={{ siguiente|date:'Y-m' }}" aria-label="Mes siguiente">{% icono "der" %}</a></div></div>
+  {% if n_impagos %}<form method="post" action="{% url 'cobros_avisar' %}" data-confirmar="Se enviará un correo a {{ n_impagos }} arrendatario{{ n_impagos|pluralize }} con pagos pendientes. ¿Continuar?">{% csrf_token %}<input type="hidden" name="mes" value="{{ periodo|date:'Y-m' }}"><button class="btn btn-primario">{% icono "correos" %}Avisar a todos los pendientes ({{ n_impagos }})</button></form>{% endif %}
+</div>
+{% if faltan %}<div class="aviso"><p>{{ faltan }} propiedad{{ faltan|pluralize:"es" }} arrendada{{ faltan|pluralize }} sin cobro en {{ periodo|date:"F"|lower }}.</p><form method="post" action="{% url 'cobros_generar' %}">{% csrf_token %}<input type="hidden" name="mes" value="{{ periodo|date:'Y-m' }}"><button class="btn btn-secundario btn-chico">Generar cobros</button></form></div>{% endif %}
+<nav class="pestanas" aria-label="Filtrar por estado">
+  <a href="?mes={{ periodo|date:'Y-m' }}"{% if not estado %} aria-current="true"{% endif %}>Todos <b>{{ n_total }}</b></a>
+  {% for p in resumen.partes %}<a href="?mes={{ periodo|date:'Y-m' }}&amp;estado={{ p.clave }}"{% if estado == p.clave %} aria-current="true"{% endif %}><span class="punto {{ p.clave }}"></span>{{ p.nombre }} <b>{{ p.cantidad }}</b></a>{% endfor %}
+</nav>
+<section class="tarjeta sin-relleno">
+  {% if lista %}<table class="tabla"><thead><tr><th>Arrendatario</th><th>Propiedad</th><th>Vence</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead><tbody>
+  {% for c in lista %}<tr><td data-t="Arrendatario"><b>{{ c.arrendatario }}</b></td><td data-t="Propiedad"><a href="{% url 'propiedad' c.propiedad.pk %}">{{ c.propiedad.direccion }}</a></td><td data-t="Vence" class="fijo">{{ c.vencimiento|date:"j M"|lower }}</td><td data-t="Total" class="num">{{ c.total|clp }}</td>
+    <td data-t="Estado"><div>{% include "parciales/estado.html" with estado=c.estado %}{% if c.n_correos %}<small class="bloque">{{ c.n_correos }} correo{{ c.n_correos|pluralize }} enviado{{ c.n_correos|pluralize }}</small>{% endif %}</div></td>
+    <td class="acciones-fila"><form method="post" action="{% url 'cobro_pago' c.pk %}">{% csrf_token %}<input type="hidden" name="volver" value="{{ request.get_full_path }}"><button class="btn btn-secundario btn-chico">{% if c.fecha_pago %}Deshacer pago{% else %}Registrar pago{% endif %}</button></form><a class="btn btn-secundario btn-chico" href="{% url 'cobro_avisar' c.pk %}">Avisar</a></td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="vacio">No hay cobros {% if estado %}con este estado{% else %}registrados{% endif %} en {{ periodo|date:"F Y"|lower }}.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}{% if pk %}Editar plantilla{% else %}Crear plantilla{% endif %} · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{% url 'correos' %}">{% icono "izq" %}Correos</a>
+<div class="cabecera"><h1>{% if pk %}Editar plantilla{% else %}Crear plantilla{% endif %}</h1></div>
+<div class="editor" id="editor-plantilla">
+  <div class="tarjeta">
+  <form method="post" id="form-plantilla">{% csrf_token %}
+    <div class="campos">{% include "parciales/campo.html" with campo=form.nombre %}{% include "parciales/campo.html" with campo=form.tipo %}</div>
+    {% include "parciales/campo.html" with campo=form.asunto %}
+    {% include "parciales/campo.html" with campo=form.cuerpo %}
+    <div class="variables"><p>Haz clic para insertar un dato que se completa solo:</p>{% for v, d in variables %}<button type="button" class="variable" data-variable="{{ v }}">{{ d }}</button>{% endfor %}</div>
+  </form>
+  <div class="pie-form"><button class="btn btn-primario" form="form-plantilla">Guardar plantilla</button>{% if pk %}<form method="post" action="{% url 'plantilla_eliminar' pk %}" data-confirmar="¿Eliminar esta plantilla? Los correos ya enviados se conservan.">{% csrf_token %}<button class="enlace-peligro">Eliminar</button></form>{% endif %}</div>
+  </div>
+  <div class="vista-previa"><h2 class="titulo-chico">Así lo verá tu arrendatario</h2><div class="carta"><p class="carta-asunto" id="previa-asunto"></p><pre id="previa-cuerpo"></pre></div></div>
+</div>
+{{ ejemplo|json_script:"datos-ejemplo" }}
+{% endblock %}

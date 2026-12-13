@@ -1,0 +1,1 @@
+{% load formato %}{% if estado == "pagado" %}<span class="estado pagado">{% icono "ok" %}Pagado</span>{% elif estado == "atrasado" %}<span class="estado atrasado">{% icono "alerta" %}Atrasado</span>{% else %}<span class="estado pendiente">{% icono "reloj" %}Por vencer</span>{% endif %}

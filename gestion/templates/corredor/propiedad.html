@@ -1,0 +1,35 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}{{ p.direccion }} · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{% url 'propiedades' %}">{% icono "izq" %}Propiedades</a>
+<div class="cabecera"><div><h1>{{ p.direccion }}</h1><p>{{ p.get_tipo_display }} en {{ p.comuna }} · {{ p.dormitorios }} dorm. · {{ p.banos }} baño{{ p.banos|pluralize }} · {{ p.superficie }} m²</p></div>
+  <a class="btn btn-primario" href="{% url 'propiedad_editar' p.pk %}">{% icono "editar" %}Editar</a></div>
+<div class="detalle-propiedad">
+  <div>
+    <section class="tarjeta sin-relleno">
+      <div class="tarjeta-cabeza"><h2>Cobros</h2>{% if deuda %}<b class="texto-alerta">Debe {{ deuda|clp }}</b>{% endif %}</div>
+      {% if cobros %}<table class="tabla"><thead><tr><th>Mes</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead><tbody>
+      {% for c in cobros %}<tr><td data-t="Mes"><div>{{ c.periodo|date:"F Y"|capfirst }}<small class="bloque">{{ c.arrendatario }}</small></div></td><td data-t="Total" class="num">{{ c.total|clp }}</td>
+        <td data-t="Estado">{% include "parciales/estado.html" with estado=c.estado %}</td>
+        <td class="acciones-fila">{% if not c.fecha_pago %}<form method="post" action="{% url 'cobro_pago' c.pk %}">{% csrf_token %}<input type="hidden" name="volver" value="{{ request.path }}"><button class="btn btn-secundario btn-chico">Registrar pago</button></form><a class="btn btn-secundario btn-chico" href="{% url 'cobro_avisar' c.pk %}">Avisar</a>{% else %}<small>Pagó el {{ c.fecha_pago|date:"j \d\e F"|lower }}</small>{% endif %}</td></tr>{% endfor %}
+      </tbody></table>{% else %}<p class="vacio">{% if p.arrendada %}Aún no hay cobros. <a href="{% url 'cobros' %}">Genera los del mes</a>{% else %}Los cobros aparecerán cuando asocies un arrendatario.{% endif %}</p>{% endif %}
+    </section>
+    <section class="tarjeta">
+      <div class="tarjeta-cabeza"><h2>Correos enviados</h2></div>
+      {% for m in correos %}<details class="correo"><summary><b>{{ m.asunto }}</b><small>{{ m.enviado|date:"j \d\e F, H:i"|lower }}</small></summary><pre>{{ m.cuerpo }}</pre></details>
+      {% empty %}<p class="vacio">Todavía no se envían correos por esta propiedad.</p>{% endfor %}
+    </section>
+  </div>
+  <aside>
+    <div class="tarjeta sin-relleno"><div class="propiedad-imagen">{% fachada p %}<span class="etiqueta">{{ p.codigo }}</span></div>
+      <dl class="ficha">
+        <div><dt>Arriendo</dt><dd>{{ p.canon|clp }}</dd></div><div><dt>Gastos comunes</dt><dd>{{ p.gastos_comunes|clp }}</dd></div>
+        <div><dt>Comisión</dt><dd>{{ p.comision_pct|floatformat }} %</dd></div><div><dt>Vence</dt><dd>Día {{ p.dia_vencimiento }}</dd></div>
+        <div><dt>Contrato</dt><dd>{% if p.inicio_contrato or p.fin_contrato %}{{ p.inicio_contrato|date:"d/m/Y"|default:"—" }} al {{ p.fin_contrato|date:"d/m/Y"|default:"indefinido" }}{% else %}Sin fechas{% endif %}</dd></div>
+      </dl></div>
+    <div class="tarjeta persona"><h2>Propietario</h2><b>{{ p.propietario }}</b><a href="mailto:{{ p.propietario.email }}">{{ p.propietario.email }}</a><span>{{ p.propietario.telefono }}</span></div>
+    <div class="tarjeta persona"><h2>Arrendatario</h2>{% if p.arrendatario %}<b>{{ p.arrendatario }}</b><a href="mailto:{{ p.arrendatario.email }}">{{ p.arrendatario.email }}</a><span>{{ p.arrendatario.telefono }}</span>{% else %}<span>Propiedad disponible</span><a href="{% url 'propiedad_editar' p.pk %}#id_arrendatario">Asociar arrendatario</a>{% endif %}</div>
+    {% if p.notas %}<div class="tarjeta persona"><h2>Notas internas</h2><span>{{ p.notas|linebreaksbr }}</span></div>{% endif %}
+  </aside>
+</div>
+{% endblock %}

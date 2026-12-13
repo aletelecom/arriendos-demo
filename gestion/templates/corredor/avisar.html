@@ -1,0 +1,17 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}Enviar aviso · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{% url 'cobros' %}?mes={{ cobro.periodo|date:'Y-m' }}">{% icono "izq" %}Cobros</a>
+<div class="cabecera"><div><h1>Enviar correo a {{ cobro.arrendatario }}</h1><p>{{ cobro.propiedad.direccion }} · {{ cobro.periodo|date:"F Y"|lower }} · {{ cobro.total|clp }}</p></div>{% include "parciales/estado.html" with estado=cobro.estado %}</div>
+<div class="editor">
+  <div class="tarjeta">
+    <form method="get" class="campo"><label for="plantilla">Plantilla</label>
+      <select id="plantilla" name="plantilla" data-autoenviar>{% for t in plantillas %}<option value="{{ t.pk }}"{% if t.pk == plantilla.pk %} selected{% endif %}>{{ t.nombre }}</option>{% endfor %}</select><noscript><button class="btn btn-secundario">Ver</button></noscript></form>
+    <p class="ayuda"><a href="{% url 'plantilla_editar' plantilla.pk %}">Editar esta plantilla</a></p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="plantilla" value="{{ plantilla.pk }}"><button class="btn btn-primario ancho-total">Enviar correo</button></form>
+    {% if not CORREO_REAL %}<p class="ayuda">En esta demo el correo queda en el historial, pero no sale a una casilla real.</p>{% endif %}
+    {% if previos %}<h2 class="titulo-chico">Ya enviados por este cobro</h2><ul class="previos">{% for m in previos %}<li>{{ m.asunto }}<small>{{ m.enviado|date:"j \d\e F, H:i"|lower }}</small></li>{% endfor %}</ul>{% endif %}
+  </div>
+  <div class="carta"><p class="carta-para">Para: {{ cobro.arrendatario }} &lt;{{ cobro.arrendatario.email }}&gt;</p><p class="carta-asunto">{{ asunto }}</p><pre>{{ cuerpo }}</pre></div>
+</div>
+{% endblock %}

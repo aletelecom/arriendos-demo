@@ -1,0 +1,11 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}Correos · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><div><h1>Correos</h1><p>Plantillas para avisar a tus arrendatarios</p></div><a class="btn btn-primario" href="{% url 'plantilla_nueva' %}">{% icono "mas" %}Crear plantilla</a></div>
+<div class="plantillas">{% for t in plantillas %}
+  <a class="tarjeta plantilla" href="{% url 'plantilla_editar' t.pk %}"><small>{{ t.get_tipo_display }}</small><h2>{{ t.nombre }}</h2><p>{{ t.cuerpo|truncatechars:150 }}</p><span class="plantilla-editar">{% icono "editar" %}Editar</span></a>
+  {% empty %}<p class="tarjeta vacio">No tienes plantillas. Crea una para poder enviar avisos.</p>{% endfor %}</div>
+<section class="tarjeta"><div class="tarjeta-cabeza"><h2>Últimos enviados</h2></div>
+  {% for m in enviados %}<details class="correo"><summary><span><b>{{ m.cobro.arrendatario }}</b> {{ m.asunto }}</span><small>{{ m.enviado|date:"j \d\e F, H:i"|lower }}</small></summary><pre>{{ m.cuerpo }}</pre></details>
+  {% empty %}<p class="vacio">Aquí verás los avisos que envíes desde <a href="{% url 'cobros' %}">Cobros</a>.</p>{% endfor %}</section>
+{% endblock %}

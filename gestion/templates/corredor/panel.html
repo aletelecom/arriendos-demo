@@ -1,0 +1,58 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}Resumen · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><div><h1>Hola, {{ user.first_name|default:user.username }}</h1><p>{{ hoy|date:"l j \d\e F"|capfirst }}</p></div>
+  <a class="btn btn-primario" href="{% url 'propiedad_nueva' %}">{% icono "mas" %}Agregar propiedad</a></div>
+
+<section class="tarjeta recaudacion">
+  <div class="recaudacion-cifra">
+    <h2>Recaudado en {{ periodo|date:"F"|lower }}</h2>
+    <p class="cifra">{{ resumen.pagado.monto|clp }}</p>
+    <p class="sub">de {{ resumen.total|clp }} en cobros del mes</p>
+  </div>
+  <div class="recaudacion-barra">
+    {% if resumen.total %}<div class="barra-partes" role="img" aria-label="{% for p in resumen.partes %}{{ p.nombre }} {{ p.pct }} %. {% endfor %}">{% for p in resumen.partes %}{% if p.monto %}<span class="{{ p.clave }}" style="flex-grow:{{ p.monto }}" title="{{ p.nombre }}: {{ p.monto|clp }} ({{ p.pct }} %)"></span>{% endif %}{% endfor %}</div>{% endif %}
+    <ul class="leyenda">{% for p in resumen.partes %}<li><a href="{% url 'cobros' %}?estado={{ p.clave }}"><span class="punto {{ p.clave }}"></span>{{ p.nombre }}<b>{{ p.monto|clp }}</b><small>{{ p.cantidad }} cobro{{ p.cantidad|pluralize }}</small></a></li>{% endfor %}</ul>
+  </div>
+  <dl class="datos-cortos">
+    <div><dt>Tu comisión del mes</dt><dd>{{ resumen.comision|clp }}</dd></div>
+    <div><dt>Ocupación</dt><dd>{{ ocupacion }} %</dd></div>
+    <div><dt>Propiedades a tu cargo</dt><dd>{{ total }}</dd></div>
+    <div><dt>Disponibles</dt><dd>{{ disponibles }}</dd></div>
+  </dl>
+</section>
+
+<div class="dos-columnas">
+  <section class="tarjeta">
+    <div class="tarjeta-cabeza"><h2>Pagos atrasados</h2>{% if deuda %}<b>{{ deuda|clp }}</b>{% endif %}</div>
+    {% for c in atrasados %}
+    <div class="fila"><div><a href="{% url 'propiedad' c.propiedad.pk %}"><b>{{ c.arrendatario }}</b></a><small>{{ c.periodo|date:"F"|capfirst }} · {{ c.propiedad.direccion }}</small></div>
+      <div class="fila-der"><b>{{ c.total|clp }}</b><small class="texto-alerta">{{ c.dias_atraso }} día{{ c.dias_atraso|pluralize }} de atraso</small></div>
+      <a class="btn btn-secundario btn-chico" href="{% url 'cobro_avisar' c.pk %}">Avisar</a></div>
+    {% empty %}<p class="vacio">Nadie está atrasado. Buen momento para revisar los contratos por terminar.</p>{% endfor %}
+  </section>
+  <section class="tarjeta">
+    <div class="tarjeta-cabeza"><h2>Próximos vencimientos</h2></div>
+    {% for c in proximos %}
+    <div class="fila"><div><a href="{% url 'propiedad' c.propiedad.pk %}"><b>{{ c.arrendatario }}</b></a><small>{{ c.propiedad.direccion }}</small></div>
+      <div class="fila-der"><b>{{ c.total|clp }}</b><small>Vence el {{ c.vencimiento|date:"j \d\e F"|lower }}</small></div>
+      <a class="btn btn-secundario btn-chico" href="{% url 'cobro_avisar' c.pk %}">Avisar</a></div>
+    {% empty %}<p class="vacio">No quedan cobros por vencer. <a href="{% url 'cobros' %}">Ver los cobros del mes</a></p>{% endfor %}
+  </section>
+  <section class="tarjeta">
+    <div class="tarjeta-cabeza"><h2>Recaudación de los últimos 6 meses</h2></div>
+    <div class="grafico" aria-hidden="true">
+      <div class="escala">{% for e in escala %}<span>{{ e|clp_corto }}</span>{% endfor %}</div>
+      <div class="columnas">{% for h in historial %}<div class="columna" tabindex="-1"><span class="globo"><b>{{ h.monto|clp }}</b>Comisión: {{ h.comisiones|clp }}</span><i style="height:{{ h.alto|stringformat:".1f" }}%"></i><em>{{ h.mes|date:"M"|lower }}</em></div>{% endfor %}</div>
+    </div>
+    <details class="ver-tabla"><summary>Ver en tabla</summary><table><thead><tr><th>Mes</th><th class="num">Recaudado</th><th class="num">Comisión</th></tr></thead><tbody>{% for h in historial %}<tr><td>{{ h.mes|date:"F Y"|lower }}</td><td class="num">{{ h.monto|clp }}</td><td class="num">{{ h.comisiones|clp }}</td></tr>{% endfor %}</tbody></table></details>
+  </section>
+  <section class="tarjeta">
+    <div class="tarjeta-cabeza"><h2>Contratos por terminar</h2></div>
+    {% for p in contratos %}
+    <div class="fila"><div><a href="{% url 'propiedad' p.pk %}"><b>{{ p.direccion }}</b></a><small>{{ p.arrendatario }}</small></div>
+      <div class="fila-der"><b>{% if p.dias_para_termino %}En {{ p.dias_para_termino }} día{{ p.dias_para_termino|pluralize }}{% else %}Hoy{% endif %}</b><small>{{ p.fin_contrato|date:"j \d\e F"|lower }}</small></div></div>
+    {% empty %}<p class="vacio">Ningún contrato termina en los próximos 90 días.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

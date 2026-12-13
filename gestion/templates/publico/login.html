@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load formato %}
+{% block titulo %}Iniciar sesión · {{ MARCA }}{% endblock %}
+{% block clase %}acceso{% endblock %}
+{% block cuerpo %}
+<main class="acceso-caja">
+  <a class="marca" href="{% url 'landing' %}">{% include "parciales/marca.html" %}</a>
+  <h1>Iniciar sesión</h1>
+  <form method="post" id="form-login">{% csrf_token %}
+    {% for e in form.non_field_errors %}<p class="mensaje error" role="alert">{{ e }}</p>{% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="campo"><label for="id_username">Usuario</label>{{ form.username }}</div>
+    <div class="campo"><label for="id_password">Contraseña</label>{{ form.password }}</div>
+    <button class="btn btn-primario ancho-total">Ingresar</button>
+  </form>
+  {% if MODO_DEMO %}
+  <div class="accesos">
+    <p>Entra a la demo con un perfil:</p>
+    <button type="button" data-usuario="corredor"><b>Corredor</b><span>Administra toda la cartera</span>{% icono "der" %}</button>
+    <button type="button" data-usuario="propietario"><b>Propietario</b><span>Consulta sus propiedades</span>{% icono "der" %}</button>
+    <button type="button" data-usuario="arrendatario"><b>Arrendatario</b><span>Revisa su arriendo</span>{% icono "der" %}</button>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

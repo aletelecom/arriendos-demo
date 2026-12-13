@@ -1,0 +1,88 @@
+{% extends "base.html" %}{% load static formato %}
+{% block titulo %}{{ MARCA }} — Administración de arriendos para corredores{% endblock %}
+{% block clase %}publico{% endblock %}
+{% block cuerpo %}
+<header class="portada">
+  <div class="ancho">
+    <nav class="barra" aria-label="Principal">
+      <a class="marca" href="{% url 'landing' %}" style="--fondo-marca:#0a3640">{% include "parciales/marca.html" %}</a>
+      <div class="barra-enlaces"><a href="#plataforma">Plataforma</a><a href="#perfiles">Perfiles</a><a href="#planes">Planes</a></div>
+      <a class="btn btn-claro" href="{% url 'login' %}">Iniciar sesión</a>
+    </nav>
+    <div class="portada-grilla">
+      <div>
+        <h1>Todas las llaves de tu cartera, en orden</h1>
+        <p class="bajada">Cobra los arriendos, avisa a los que faltan y ten a mano cada propiedad con su dueño y su arrendatario. Sin planillas.</p>
+        <div class="acciones">
+          <a class="btn btn-acento" href="{% url 'login' %}">Probar la demo</a>
+          <a class="btn btn-borde" href="#planes">Ver planes</a>
+        </div>
+      </div>
+      <div class="llavero" aria-hidden="true">
+        <div class="riel"><span class="llave" style="--g:-3deg"><i>D-112</i><b>Ñuñoa</b><em class="p">Pagado</em></span><span class="llave" style="--g:2deg"><i>C-114</i><b>La Reina</b><em class="p">Pagado</em></span><span class="llave" style="--g:-1deg"><i>D-113</i><b>Providencia</b><em class="p">Pagado</em></span></div>
+        <div class="riel"><span class="llave" style="--g:1deg"><i>C-120</i><b>Peñalolén</b><em class="p">Pagado</em></span><span class="llave alerta" style="--g:5deg"><i>D-115</i><b>Santiago</b><em class="a">8 días de atraso</em></span><span class="llave" style="--g:-2deg"><i>D-116</i><b>Las Condes</b><em class="p">Pagado</em></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="ancho muestra" id="plataforma">
+    <h2>Abres el panel y sabes a quién llamar</h2>
+    <p class="bajada">Cuánto entró este mes, quién está atrasado y qué contratos están por terminar.</p>
+    <img src="{% static 'img/panel.png' %}" width="1280" height="860" alt="Panel del corredor con la recaudación del mes, los pagos atrasados y el historial de seis meses" loading="lazy">
+  </section>
+  <section class="ancho detalle">
+    <div class="detalle-texto">
+      <h2>El aviso de cobro se escribe solo</h2>
+      <p>Redactas la plantilla una vez, con tu tono. {{ MARCA }} completa el nombre, el monto y la fecha de cada arrendatario, y tú revisas cómo queda antes de enviar.</p>
+      <ul class="lista-ok"><li>{% icono "ok" %}Recordatorio antes del vencimiento</li><li>{% icono "ok" %}Aviso cuando hay atraso</li><li>{% icono "ok" %}Confirmación del pago recibido</li></ul>
+    </div>
+    <div class="carta">
+      <p class="carta-asunto">Tu arriendo de <mark>marzo</mark> vence el <mark>5 de marzo</mark></p>
+      <p>Hola, <mark>Camila</mark>:</p>
+      <p>Te recordamos que el arriendo de <mark>Av. Irarrázaval 2401, depto. 1204</mark> vence el <mark>5 de marzo</mark>.</p>
+      <p>Total a pagar: <mark>$645.000</mark></p>
+      <p>Saludos,<br>Andrea Fuentes</p>
+    </div>
+  </section>
+  <section class="perfiles" id="perfiles"><div class="ancho">
+    <h2>Cada uno ve lo que le corresponde</h2>
+    <div class="perfiles-grilla">
+      <article><h3>Corredor</h3><p>Administra la cartera completa: propiedades, personas, cobros y correos.</p></article>
+      <article><h3>Propietario</h3><p>Revisa el estado de sus propiedades y cuánto recibe, con la comisión ya descontada.</p></article>
+      <article><h3>Arrendatario</h3><p>Consulta cuánto debe pagar, cuándo vence y sus pagos anteriores.</p></article>
+    </div>
+  </div></section>
+  <section class="ancho planes" id="planes">
+    <div class="planes-cabeza">
+      <div><h2>Planes según el tamaño de tu cartera</h2><p class="bajada">Tus primeras 3 propiedades son gratis durante el primer mes.</p></div>
+      <fieldset class="selector"><legend class="oculto">Forma de pago</legend>
+        <label><input type="radio" name="pago" value="mensual" checked><span>Pago mensual</span></label>
+        <label><input type="radio" name="pago" value="anual"><span>Pago anual, hasta −20 %</span></label>
+      </fieldset>
+    </div>
+    <div class="planes-grilla">
+      {% for p in planes %}
+      <article class="plan{% if p.destacado %} destacado{% endif %}">
+        <h3>{{ p.nombre }}{% if p.destacado %} <span class="sello">Recomendado</span>{% endif %}</h3>
+        <p class="plan-resumen">{{ p.resumen }}</p>
+        <p class="precio"><span data-pago="mensual">{{ p.mensual }} UF</span><span data-pago="anual" hidden>{{ p.anual }} UF</span> <small>al mes + IVA</small></p>
+        <p class="precio-nota"><span data-pago="mensual">Se paga mes a mes</span><span data-pago="anual" hidden>Un solo pago de {{ p.total_anual }} UF + IVA</span></p>
+        <p class="plan-tope">Hasta {{ p.tope }} propiedades</p>
+        <ul class="lista-ok">{% for i in p.incluye %}<li>{% icono "ok" %}{{ i }}</li>{% endfor %}</ul>
+        <a class="btn {% if p.destacado %}btn-acento{% else %}btn-secundario{% endif %}" href="{% url 'login' %}">Probar la demo</a>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="planes-extra"><b>Pago en línea con depósito al propietario:</b> 0,04 UF + IVA por transacción, en cualquier plan.</p>
+  </section>
+  <section class="cierre"><div class="ancho">
+    <h2>Recorre una cartera de ejemplo</h2>
+    <p>13 propiedades, sus cobros y sus correos, listos para que los pruebes.</p>
+    <div class="acciones"><a class="btn btn-acento" href="{% url 'login' %}">Probar la demo</a>
+    {% if CONTACTO_WHATSAPP %}<a class="btn btn-borde" href="https://wa.me/{{ CONTACTO_WHATSAPP }}">Escríbenos por WhatsApp</a>{% endif %}
+    {% if CONTACTO_EMAIL %}<a class="btn btn-borde" href="mailto:{{ CONTACTO_EMAIL }}">{{ CONTACTO_EMAIL }}</a>{% endif %}</div>
+  </div></section>
+</main>
+<footer class="pie"><div class="ancho"><span>© {% now "Y" %} {{ MARCA }}</span><span>Versión de demostración con datos ficticios</span></div></footer>
+{% endblock %}

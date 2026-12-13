@@ -1,0 +1,13 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}Personas · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><div><h1>Personas</h1><p>Propietarios y arrendatarios de tu cartera</p></div><a class="btn btn-primario" href="{% url 'persona_nueva' %}">{% icono "mas" %}Agregar persona</a></div>
+{% for nombre, grupo in grupos %}
+<section class="tarjeta sin-relleno"><div class="tarjeta-cabeza"><h2>{{ nombre }}</h2></div>
+  {% if grupo %}<table class="tabla tabla-personas"><thead><tr><th>Nombre</th><th>Contacto</th><th>Propiedades</th><th></th></tr></thead><tbody>
+  {% for u in grupo %}<tr><td data-t="Nombre"><b>{{ u }}</b></td><td data-t="Contacto"><div>{{ u.email }}<small class="bloque">{{ u.telefono }}</small></div></td>
+    <td data-t="Propiedades"><div>{% if u.rol == "PROPIETARIO" %}{% for p in u.propiedades.all %}<a class="bloque" href="{% url 'propiedad' p.pk %}">{{ p.direccion }}</a>{% empty %}<small>Sin propiedades</small>{% endfor %}{% else %}{% for p in u.arriendos.all %}<a class="bloque" href="{% url 'propiedad' p.pk %}">{{ p.direccion }}</a>{% empty %}<small>Sin arriendo vigente</small>{% endfor %}{% endif %}</div></td>
+    <td class="acciones-fila"><a class="btn btn-secundario btn-chico" href="{% url 'persona_editar' u.pk %}">Editar</a></td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="vacio">Todavía no agregas {{ nombre|lower }}.</p>{% endif %}</section>
+{% endfor %}
+{% endblock %}

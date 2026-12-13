@@ -1,0 +1,25 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}{% if pk %}Editar propiedad{% else %}Agregar propiedad{% endif %} · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{% if pk %}{% url 'propiedad' pk %}{% else %}{% url 'propiedades' %}{% endif %}">{% icono "izq" %}Volver</a>
+<div class="cabecera"><h1>{% if pk %}Editar propiedad{% else %}Agregar propiedad{% endif %}</h1></div>
+<form method="post" class="formulario tarjeta">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="mensaje error">{{ e }}</p>{% endfor %}
+  <fieldset><legend>La propiedad</legend><div class="campos">
+    {% include "parciales/campo.html" with campo=form.tipo %}{% include "parciales/campo.html" with campo=form.comuna %}
+    {% include "parciales/campo.html" with campo=form.direccion clase="completo" %}
+    <div class="campos tres completo">{% include "parciales/campo.html" with campo=form.dormitorios %}{% include "parciales/campo.html" with campo=form.banos %}{% include "parciales/campo.html" with campo=form.superficie %}</div>
+  </div></fieldset>
+  <fieldset><legend>Personas asociadas</legend><div class="campos">
+    {% include "parciales/campo.html" with campo=form.propietario %}{% include "parciales/campo.html" with campo=form.arrendatario %}
+    <p class="ayuda completo">¿No está en la lista? <a href="{% url 'persona_nueva' %}">Agrega a la persona</a> y vuelve a este formulario.</p>
+  </div></fieldset>
+  <fieldset><legend>Arriendo y contrato</legend><div class="campos">
+    {% include "parciales/campo.html" with campo=form.canon %}{% include "parciales/campo.html" with campo=form.gastos_comunes %}
+    {% include "parciales/campo.html" with campo=form.comision_pct %}{% include "parciales/campo.html" with campo=form.dia_vencimiento %}
+    {% include "parciales/campo.html" with campo=form.inicio_contrato %}{% include "parciales/campo.html" with campo=form.fin_contrato %}
+    {% include "parciales/campo.html" with campo=form.notas clase="completo" %}
+  </div></fieldset>
+  <div class="pie-form"><button class="btn btn-primario">{% if pk %}Guardar cambios{% else %}Agregar propiedad{% endif %}</button>{% if pk %}<a class="enlace-peligro" href="{% url 'propiedad_eliminar' pk %}">Eliminar propiedad</a>{% endif %}</div>
+</form>
+{% endblock %}

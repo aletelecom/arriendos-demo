@@ -1,0 +1,9 @@
+{% extends "app.html" %}
+{% block titulo %}Eliminar propiedad · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><h1>¿Eliminar {{ p.direccion }}?</h1></div>
+<form method="post" class="tarjeta formulario">{% csrf_token %}
+  <p>También se borrarán sus {{ n_cobros }} cobros y los correos asociados. Esta acción no se puede deshacer.</p>
+  <div class="pie-form"><button class="btn btn-peligro">Eliminar propiedad</button><a href="{% url 'propiedad' p.pk %}">Conservarla</a></div>
+</form>
+{% endblock %}

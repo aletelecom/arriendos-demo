@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load formato %}
+{% block clase %}portal{% endblock %}
+{% block cuerpo %}
+<header class="portal-barra"><a class="marca" href="{% url 'inicio' %}">{% include "parciales/marca.html" %}</a><div class="cuenta"><span class="avatar">{{ user.iniciales }}</span><span class="cuenta-nombre"><b>{{ user }}</b>{{ user.get_rol_display }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn-icono" aria-label="Cerrar sesión" title="Cerrar sesión">{% icono "salir" %}</button></form></div></header>
+<main class="contenido">{% block contenido %}{% endblock %}</main>
+{% endblock %}

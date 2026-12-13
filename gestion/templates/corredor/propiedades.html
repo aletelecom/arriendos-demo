@@ -1,0 +1,28 @@
+{% extends "app.html" %}{% load formato %}
+{% block titulo %}Propiedades · {{ MARCA }}{% endblock %}
+{% block contenido %}
+<div class="cabecera"><div><h1>Propiedades</h1><p>{{ total }} a tu cargo</p></div>
+  <a class="btn btn-primario" href="{% url 'propiedad_nueva' %}">{% icono "mas" %}Agregar propiedad</a></div>
+<form class="filtros" method="get">
+  <input type="search" name="q" value="{{ filtros.q }}" placeholder="Dirección, comuna o persona" aria-label="Buscar propiedades">
+  <select name="tipo" aria-label="Tipo"><option value="">Casas y departamentos</option>{% for v, n in tipos %}<option value="{{ v }}"{% if filtros.tipo == v %} selected{% endif %}>{{ n }}s</option>{% endfor %}</select>
+  <select name="estado" aria-label="Estado"><option value="">Arrendadas y disponibles</option><option value="arrendada"{% if filtros.estado == "arrendada" %} selected{% endif %}>Arrendadas</option><option value="disponible"{% if filtros.estado == "disponible" %} selected{% endif %}>Disponibles</option></select>
+  <button class="btn btn-secundario">Buscar</button>{% if hay_filtros %}<a href="{% url 'propiedades' %}">Limpiar</a>{% endif %}
+</form>
+<div class="grilla-propiedades">
+  {% for p in lista %}
+  <a class="propiedad" href="{% url 'propiedad' p.pk %}">
+    <div class="propiedad-imagen">{% fachada p %}<span class="etiqueta">{{ p.codigo }}</span></div>
+    <div class="propiedad-cuerpo">
+      <h2>{{ p.direccion }}</h2>
+      <p class="sub">{{ p.comuna }} · {{ p.dormitorios }} dorm. · {{ p.banos }} baño{{ p.banos|pluralize }} · {{ p.superficie }} m²</p>
+      <p class="propiedad-precio"><b>{{ p.canon|clp }}</b>
+        {% if p.con_deuda %}<span class="estado atrasado">{% icono "alerta" %}Con atraso</span>{% elif p.arrendada %}<span class="estado neutro">Arrendada</span>{% else %}<span class="estado libre">Disponible</span>{% endif %}</p>
+      <dl><div><dt>Propietario</dt><dd>{{ p.propietario }}</dd></div><div><dt>Arrendatario</dt><dd>{{ p.arrendatario|default:"Sin asignar" }}</dd></div></dl>
+    </div>
+  </a>
+  {% empty %}
+  <div class="tarjeta vacio">{% if hay_filtros %}Ninguna propiedad coincide con la búsqueda. <a href="{% url 'propiedades' %}">Ver todas</a>{% else %}Todavía no tienes propiedades. <a href="{% url 'propiedad_nueva' %}">Agrega la primera</a>{% endif %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load formato %}
+{% block clase %}app{% endblock %}
+{% block cuerpo %}
+<aside class="lateral">
+  <a class="marca" href="{% url 'inicio' %}">{% include "parciales/marca.html" %}</a>
+  <nav aria-label="Principal">
+    <a href="{% url 'panel' %}"{% if seccion == "panel" %} aria-current="page"{% endif %}>{% icono "panel" %}Resumen</a>
+    <a href="{% url 'propiedades' %}"{% if seccion == "propiedades" %} aria-current="page"{% endif %}>{% icono "propiedades" %}Propiedades</a>
+    <a href="{% url 'cobros' %}"{% if seccion == "cobros" %} aria-current="page"{% endif %}>{% icono "cobros" %}Cobros</a>
+    <a href="{% url 'personas' %}"{% if seccion == "personas" %} aria-current="page"{% endif %}>{% icono "personas" %}Personas</a>
+    <a href="{% url 'correos' %}"{% if seccion == "correos" %} aria-current="page"{% endif %}>{% icono "correos" %}Correos</a>
+  </nav>
+  <div class="cuenta">
+    <span class="avatar">{{ user.iniciales }}</span>
+    <span class="cuenta-nombre"><b>{{ user }}</b>{{ user.get_rol_display }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn-icono" title="Cerrar sesión" aria-label="Cerrar sesión">{% icono "salir" %}</button></form>
+  </div>
+</aside>
+<main class="contenido">
+  {% include "parciales/mensajes.html" %}
+  {% block contenido %}{% endblock %}
+</main>
+{% endblock %}
